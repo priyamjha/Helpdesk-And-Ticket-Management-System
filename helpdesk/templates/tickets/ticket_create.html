@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Ticket - Helpdesk{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="bi bi-plus-circle"></i> Create New Ticket</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Title *</label>
+                        <input type="text" class="form-control" name="title" required placeholder="Brief description of the issue">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Description *</label>
+                        <textarea class="form-control" name="description" rows="6" required placeholder="Detailed description of your issue..."></textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Priority *</label>
+                        <select class="form-select" name="priority" required>
+                            {% for value, label in priority_choices %}
+                            <option value="{{ value }}" {% if value == 'medium' %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle"></i> High priority tickets are escalated after 1 hour, Medium after 4 hours, Low after 24 hours
+                        </small>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Create Ticket
+                        </button>
+                        <a href="{% url 'ticket-list-web' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

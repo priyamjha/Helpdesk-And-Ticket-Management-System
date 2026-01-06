@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports - Helpdesk{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-bar-chart"></i> Ticket Reports</h2>
+    <form method="get" class="d-flex gap-2">
+        <select class="form-select" name="days" onchange="this.form.submit()">
+            <option value="7" {% if days==7 %}selected{% endif %}>Last 7 Days</option>
+            <option value="14" {% if days==14 %}selected{% endif %}>Last 14 Days</option>
+            <option value="30" {% if days==30 %}selected{% endif %}>Last 30 Days</option>
+            <option value="90" {% if days==90 %}selected{% endif %}>Last 90 Days</option>
+        </select>
+    </form>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card" style="border-left-color: #6366f1;">
+            <div class="card-body text-center">
+                <i class="bi bi-ticket-detailed display-4 text-primary mb-2"></i>
+                <h2 class="mb-0">{{ total_tickets }}</h2>
+                <p class="text-muted mb-0">Total Tickets</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card" style="border-left-color: #3b82f6;">
+            <div class="card-body text-center">
+                <i class="bi bi-inbox display-4 text-info mb-2"></i>
+                <h2 class="mb-0">{{ opened }}</h2>
+                <p class="text-muted mb-0">Open</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card" style="border-left-color: #10b981;">
+            <div class="card-body text-center">
+                <i class="bi bi-check-circle display-4 text-success mb-2"></i>
+                <h2 class="mb-0">{{ resolved }}</h2>
+                <p class="text-muted mb-0">Resolved</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card" style="border-left-color: #ef4444;">
+            <div class="card-body text-center">
+                <i class="bi bi-exclamation-triangle display-4 text-danger mb-2"></i>
+                <h2 class="mb-0">{{ escalated }}</h2>
+                <p class="text-muted mb-0">Escalated</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Status Breakdown</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Open</span>
+                        <strong>{{ opened }}</strong>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-info"
+                            style="width: {% if total_tickets %}{{ opened|add:0 }}00{% if total_tickets %}{% widthratio opened total_tickets 100 %}{% endif %}%{% else %}0%{% endif %}">
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>In Progress</span>
+                        <strong>{{ in_progress }}</strong>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-warning"
+                            style="width: {% if total_tickets %}{% widthratio in_progress total_tickets 100 %}%{% else %}0%{% endif %}">
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Resolved</span>
+                        <strong>{{ resolved }}</strong>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-success"
+                            style="width: {% if total_tickets %}{% widthratio resolved total_tickets 100 %}%{% else %}0%{% endif %}">
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Closed</span>
+                        <strong>{{ closed }}</strong>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-secondary"
+                            style="width: {% if total_tickets %}{% widthratio closed total_tickets 100 %}%{% else %}0%{% endif %}">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Escalated</span>
+                        <strong>{{ escalated }}</strong>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-danger"
+                            style="width: {% if total_tickets %}{% widthratio escalated total_tickets 100 %}%{% else %}0%{% endif %}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Priority Breakdown</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span><span class="badge badge-priority-high">High</span></span>
+                        <strong>{{ high_priority }}</strong>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-danger"
+                            style="width: {% if total_tickets %}{% widthratio high_priority total_tickets 100 %}%{% else %}0%{% endif %}">
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span><span class="badge badge-priority-medium">Medium</span></span>
+                        <strong>{{ medium_priority }}</strong>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-warning"
+                            style="width: {% if total_tickets %}{% widthratio medium_priority total_tickets 100 %}%{% else %}0%{% endif %}">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span><span class="badge badge-priority-low">Low</span></span>
+                        <strong>{{ low_priority }}</strong>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-info"
+                            style="width: {% if total_tickets %}{% widthratio low_priority total_tickets 100 %}%{% else %}0%{% endif %}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

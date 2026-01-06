@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Helpdesk System{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --secondary: #6366f1;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            box-shadow: 0 2px 4px rgba(0,0,0,.1);
+        }
+        
+        .sidebar {
+            min-height: calc(100vh - 56px);
+            background-color: white;
+            border-right: 1px solid #e5e7eb;
+            padding: 20px 0;
+        }
+        
+        .sidebar a {
+            color: #374151;
+            text-decoration: none;
+            padding: 12px 20px;
+            display: block;
+            transition: all 0.3s;
+        }
+        
+        .sidebar a:hover, .sidebar a.active {
+            background-color: #f3f4f6;
+            color: var(--primary);
+            border-left: 3px solid var(--primary);
+        }
+        
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,.1);
+            margin-bottom: 20px;
+        }
+        
+        .badge-priority-high {
+            background-color: var(--danger);
+        }
+        
+        .badge-priority-medium {
+            background-color: var(--warning);
+        }
+        
+        .badge-priority-low {
+            background-color: var(--info);
+        }
+        
+        .badge-status-open {
+            background-color: var(--info);
+        }
+        
+        .badge-status-in_progress {
+            background-color: var(--warning);
+        }
+        
+        .badge-status-resolved {
+            background-color: var(--success);
+        }
+        
+        .badge-status-closed {
+            background-color: #6b7280;
+        }
+        
+        .badge-status-escalated {
+            background-color: var(--danger);
+        }
+        
+        .stat-card {
+            border-left: 4px solid;
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary);
+            border-color: var(--secondary);
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}">
+            <i class="bi bi-ticket-detailed"></i> DeskOS Helpdesk
+        </a>
+
+        {% if user.is_authenticated %}
+        <div class="d-flex align-items-center">
+            <span class="text-white me-3">
+                <i class="bi bi-person-circle"></i> {{ user.first_name }} {{ user.last_name }}
+                <span class="badge bg-light text-dark">{{ user.get_role_display }}</span>
+            </span>
+            <a href="{% url 'logout' %}" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</nav>
+
+{% if user.is_authenticated %}
+<!-- AUTHENTICATED LAYOUT -->
+<div class="container-fluid">
+    <div class="row">
+
+        <!-- Sidebar -->
+        <div class="col-md-2 sidebar">
+            <a href="{% url 'dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+            <a href="{% url 'ticket-list-web' %}"><i class="bi bi-list-task"></i> My Tickets</a>
+            <a href="{% url 'ticket-create-web' %}"><i class="bi bi-plus-circle"></i> Create Ticket</a>
+            <a href="{% url 'reports' %}"><i class="bi bi-bar-chart"></i> Reports</a>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-10 p-4">
+
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </div>
+
+    </div>
+</div>
+
+{% else %}
+<!-- GUEST LAYOUT -->
+<div class="container mt-5">
+
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</div>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

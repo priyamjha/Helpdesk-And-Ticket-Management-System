@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Helpdesk{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2><i class="bi bi-speedometer2"></i> Dashboard</h2>
+    <p class="text-muted">Welcome back, {{ user.first_name }}! Here's your ticket overview.</p>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card" style="border-left-color: #3b82f6;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Total Tickets</h6>
+                        <h2 class="mb-0">{{ total_tickets }}</h2>
+                    </div>
+                    <i class="bi bi-ticket-detailed display-4 text-primary"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card stat-card" style="border-left-color: #3b82f6;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Open</h6>
+                        <h2 class="mb-0">{{ open_tickets }}</h2>
+                    </div>
+                    <i class="bi bi-inbox display-4 text-info"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card stat-card" style="border-left-color: #f59e0b;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">In Progress</h6>
+                        <h2 class="mb-0">{{ in_progress_tickets }}</h2>
+                    </div>
+                    <i class="bi bi-hourglass-split display-4 text-warning"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card stat-card" style="border-left-color: #10b981;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Resolved</h6>
+                        <h2 class="mb-0">{{ resolved_tickets }}</h2>
+                    </div>
+                    <i class="bi bi-check-circle display-4 text-success"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if escalated_tickets > 0 %}
+<div class="alert alert-danger d-flex align-items-center" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    <div>
+        <strong>Attention!</strong> You have {{ escalated_tickets }} escalated ticket{{ escalated_tickets|pluralize }}.
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Tickets</h5>
+    </div>
+    <div class="card-body">
+        {% if recent_tickets %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ticket in recent_tickets %}
+                    <tr>
+                        <td>#{{ ticket.id }}</td>
+                        <td>{{ ticket.title|truncatewords:8 }}</td>
+                        <td><span class="badge badge-priority-{{ ticket.priority }}">{{ ticket.get_priority_display }}</span></td>
+                        <td><span class="badge badge-status-{{ ticket.status }}">{{ ticket.get_status_display }}</span></td>
+                        <td>{{ ticket.created_at|date:"M d, Y" }}</td>
+                        <td>
+                            <a href="{% url 'ticket-detail-web' ticket.id %}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i> View
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="text-center mt-3">
+            <a href="{% url 'ticket-list-web' %}" class="btn btn-primary">View All Tickets</a>
+        </div>
+        {% else %}
+        <p class="text-center text-muted mb-0">No tickets yet. <a href="{% url 'ticket-create-web' %}">Create your first ticket</a></p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
